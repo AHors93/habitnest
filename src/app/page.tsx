@@ -46,7 +46,6 @@ export default function Home() {
       const localHabits = await getHabits()
       setHabits(localHabits)
       
-      // Try API as backup (but don't overwrite localStorage data)
       try {
         const response = await fetch('/api/habits')
         if (response.ok) {
