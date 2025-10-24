@@ -42,28 +42,31 @@ export default function Home() {
       setLoading(true)
       setError(null)
       
-      // Try API first
-      const response = await fetch('/api/habits')
-      if (response.ok) {
-        const apiHabits = await response.json()
-        setHabits(apiHabits)
-        
-        // Save to localStorage as fallback
-        for (const habit of apiHabits) {
-          await saveHabit(habit)
-        }
-      } else {
-        throw new Error('API failed')
-      }
-    } catch {
-      // Fallback to localStorage
+      // Load from localStorage first (primary source)
+      const localHabits = await getHabits()
+      setHabits(localHabits)
+      
+      // Try API as backup (but don't overwrite localStorage data)
       try {
-        const localHabits = await getHabits()
-        setHabits(localHabits)
-      } catch (localErr) {
-        setError('Failed to load habits')
-        console.error('Error loading habits:', localErr)
+        const response = await fetch('/api/habits')
+        if (response.ok) {
+          const apiHabits = await response.json()
+          // Only use API data if localStorage is empty
+          if (localHabits.length === 0 && apiHabits.length > 0) {
+            setHabits(apiHabits)
+            // Save API data to localStorage
+            for (const habit of apiHabits) {
+              await saveHabit(habit)
+            }
+          }
+        }
+      } catch (apiErr) {
+        // API failed, but we already have localStorage data, so continue
+        console.log('API backup failed, using localStorage data')
       }
+    } catch (localErr) {
+      setError('Failed to load habits')
+      console.error('Error loading habits:', localErr)
     } finally {
       setLoading(false)
     }
