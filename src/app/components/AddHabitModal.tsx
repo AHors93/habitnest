@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { useTheme } from 'next-themes'
 import { Habit } from '@/types/habit'
-import { saveHabit } from '@/lib/habits'
 import { toast } from 'react-toastify'
 
 interface AddHabitModalProps {
@@ -30,15 +29,13 @@ export default function AddHabitModal({ isOpen, onClose, onHabitAdded }: AddHabi
     
     try {
       const newHabit: Habit = {
-        id: Date.now().toString(), // Simple ID generation
+        id: crypto.randomUUID(), // Generate unique ID
         name: habitName.trim(),
         category,
         streak: 0
       }
 
-      await saveHabit(newHabit)
       onHabitAdded(newHabit)
-      toast.success('Habit added successfully!')
       
       // Reset form
       setHabitName('')

@@ -224,8 +224,15 @@ export default function Home() {
   }
 
   // Handle new habit creation
-  const handleHabitAdded = (habit: Habit) => {
-    setHabits(prev => [...prev, habit])
+  const handleHabitAdded = async (habit: Habit) => {
+    try {
+      await saveHabit(habit)
+      setHabits(prev => [...prev, habit])
+      toast.success(`Habit "${habit.name}" added successfully!`)
+    } catch (error) {
+      console.error('Error saving habit:', error)
+      toast.error('Failed to save habit')
+    }
   }
 
   // Handle habit deletion
